@@ -22,11 +22,29 @@
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch {} };
   const precio = id => E.cambios[id]?.precio ?? P[id].base;
   const hay = id => E.cambios[id]?.hay ?? true;
-  const avisar = t => { $('[data-aviso]').textContent = t; };
+  const nota = $('[data-aviso]'); let reloj;
+  const avisar = t => { nota.textContent = t; nota.classList.add('ver'); clearTimeout(reloj); reloj = setTimeout(() => nota.classList.remove('ver'), 2600); };
+
+  // Movimiento: los datos cambian en el acto y la animación va después, así que nada espera a que termine.
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)'), SALE = 'cubic-bezier(.2,.8,.2,1)';
+  // Con las animaciones apagadas en el sistema, todo se vuelve un fundido corto.
+  const mover = (el, cuadros, o) => el.animate(quieto.matches ? { opacity: cuadros.opacity || [.35, 1] } : cuadros, { duration: 280, easing: SALE, ...o });
+  const late = el => mover(el, { transform: ['scale(1)', 'scale(1.4)', 'scale(1)'] }, { duration: 320 });
+  const aparecen = els => els.forEach((el, i) => mover(el, { opacity: [0, 1], transform: ['translateY(14px)', 'none'] }, { delay: i * 50, fill: 'backwards' }));
+  // Una hoja va del botón al pedido que esté a la vista (arriba en la compu, abajo en el celular).
+  function volar(r) {
+    const n = $$('[data-n]').find(x => x.getClientRects().length); if (!n) return;
+    if (quieto.matches) return late(n);
+    const f = n.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.createElement('i');
+    h.className = 'vuela'; h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.append(h);
+    mover(h, { translate: ['0 0', `${f.left + f.width / 2 - x}px 0`] }, { duration: 620, easing: 'cubic-bezier(.45,0,.55,1)' });
+    mover(h, { transform: ['none', `translateY(${f.top + f.height / 2 - y}px) rotate(300deg) scale(.55)`] }, { duration: 620 }).onfinish = () => { h.remove(); late(n); };
+  }
 
   function boton(b, id) {
     const n = E.pedido[id] || 0, ok = hay(id);
     b.textContent = !ok ? 'Preguntar cuándo entra' : n ? `Agregar más (${n})` : 'Agregar';
+    b.classList.toggle('lleva', ok && n > 0);
     b.setAttribute('aria-label', !ok ? `Preguntar cuándo entra ${P[id].nombre}` : `${n ? `Agregar más, ${n} en el pedido` : 'Agregar'}: ${P[id].nombre}`);
   }
 
@@ -34,12 +52,19 @@
   const ff = $('#filtros');
   function filtrar() {
     const q = plano(ff.q.value), t = ff.tipo.value, l = ff.luz.value; let n = 0;
+    const antes = new Map(Object.values(P).filter(p => !p.el.hidden).map(p => [p, p.el.getBoundingClientRect()]));
     for (const p of Object.values(P)) {
       const ve = (!t || p.tipo === t) && (!l || p.luz.includes(l)) && plano(p.nombre + ' ' + p.res).includes(q);
       p.el.hidden = !ve; n += ve;
     }
     $('[data-cuenta]').textContent = n === 1 ? '1 producto' : n + ' productos';
     $('[data-vacio]').hidden = n > 0;
+    // Las que siguen se corren a su lugar nuevo; las que vuelven, aparecen.
+    for (const p of Object.values(P)) if (!p.el.hidden) {
+      const a = antes.get(p), b = p.el.getBoundingClientRect(), x = a ? a.left - b.left : 0, y = a ? a.top - b.top : 0;
+      if (!a) mover(p.el, { opacity: [0, 1], transform: ['scale(.94)', 'none'] });
+      else if (x || y) mover(p.el, { transform: [`translate(${x}px,${y}px)`, 'none'] }, { duration: 340 });
+    }
   }
   const limpiar = tipo => { ff.reset(); ff.tipo.value = tipo || ''; filtrar(); };
   ff.addEventListener('input', filtrar);
@@ -50,13 +75,14 @@
   const elegir = (luz, riego) => Object.values(P).filter(p => p.luz.includes(luz) && (riego === 'seguido' || p.riego === 'poco') && hay(p.id))
     .sort((a, b) => (b.riego === riego) - (a.riego === riego)).slice(0, 3);
   function sugerir() {
-    const r = elegir(fa.luz.value, fa.riego.value);
+    const antes = $$('[data-ay] button').map(b => b.dataset.sumar), r = elegir(fa.luz.value, fa.riego.value);
     $('[data-ay-n]').textContent = r.length > 1 ? `Te van bien estas ${r.length}` : r.length ? 'Te va bien esta' : 'Hoy no hay una para ese lugar. Escribinos y te avisamos cuando entre.';
     $('[data-ay]').replaceChildren(...r.map(p => {
       const li = $('#t-sug').content.cloneNode(true).firstElementChild, b = $('button', li);
       $('img', li).src = p.foto; $('h3', li).textContent = p.nombre; $('.muted', li).textContent = p.res; $('.ficha__precio', li).textContent = pesos(precio(p.id));
       b.dataset.sumar = p.id; boton(b, p.id); return li;
     }));
+    aparecen($$('[data-ay] li').filter(li => !antes.includes($('button', li).dataset.sumar)));
   }
   fa.addEventListener('change', sugerir);
   fa.addEventListener('submit', e => e.preventDefault());
@@ -70,6 +96,7 @@
   };
   const total = () => Object.entries(E.pedido).reduce((s, [id, n]) => s + n * precio(id), 0);
   function verPedido() {
+    const antes = Object.fromEntries($$('[data-lineas] li').map(li => [$('[data-mas]', li).dataset.mas, $('[data-cant]', li).textContent]));
     const ids = Object.keys(E.pedido), n = ids.reduce((s, id) => s + E.pedido[id], 0);
     $$('[data-n]').forEach(x => { x.hidden = !n; x.textContent = n; });
     $('[data-pe-vacio]').hidden = n > 0; fp.hidden = !n;
@@ -79,6 +106,10 @@
       a.dataset.menos = b.dataset.mas = id; a.setAttribute('aria-label', 'Sacar uno: ' + P[id].nombre); b.setAttribute('aria-label', 'Sumar uno: ' + P[id].nombre); return li;
     }));
     $('[data-total]').textContent = pesos(total()); $('[data-msg]').textContent = mensaje(); $('[data-enviado]').textContent = '';
+    for (const li of $$('[data-lineas] li')) {
+      const c = $('[data-cant]', li), a = antes[$('[data-mas]', li).dataset.mas];
+      if (!a) aparecen([li]); else if (a !== c.textContent) late(c);
+    }
   }
   function cambiar(id, d) {
     const n = Math.min(TOPE, (E.pedido[id] || 0) + d);
@@ -145,7 +176,7 @@
     const b = e.target.closest('button, a'); if (!b) return;
     const d = b.dataset;
     if (d.sumar) {
-      if (hay(d.sumar)) return cambiar(d.sumar, 1);
+      if (hay(d.sumar)) { const r = b.getBoundingClientRect(); cambiar(d.sumar, 1); return volar(r); }
       wa.textContent = `Hola, vi la página. ¿Cuándo vuelven a tener ${P[d.sumar].nombre}?`; $('#wa').showPopover();
     } else if (d.menos) cambiar(d.menos, -1);
     else if (d.mas) cambiar(d.mas, 1);
@@ -155,6 +186,14 @@
     else if (d.tipoIr) limpiar(d.tipoIr);
     else if (b.getAttribute('popovertarget') === 'wa') wa.textContent = waTexto;
   });
+
+  // La barra: sombra cuando se despega de arriba y subrayado en la sección que se está mirando.
+  new IntersectionObserver(([x]) => $('.nav').classList.toggle('baja', !x.isIntersecting)).observe($('.aviso'));
+  const ojo = new IntersectionObserver(xs => xs.forEach(x => {
+    const a = $(`.nav__links a[href="#${x.target.id}"]`);
+    if (a) x.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+  }), { rootMargin: '-45% 0px -54%' });
+  $$('main > section').forEach(s => ojo.observe(s));
 
   cargar(); filtrar(); pintar();
 })();
