@@ -72,7 +72,7 @@ h1{font-size:clamp(3.1rem,6.7vw,7.25rem);line-height:.9;letter-spacing:-.045em}
 .portada__foto>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:clamp(5rem,14vw,15rem) 0 0 0}
 .brote{position:absolute;pointer-events:none;overflow:visible;max-width:none}
 .brote--portada{width:clamp(15rem,27vw,28rem);left:-2.25rem;bottom:-.5rem;z-index:1}
-.colgante{position:absolute;top:0;right:clamp(1.25rem,6vw,7rem);width:min(17rem,58vw);transform-origin:50% 0;filter:drop-shadow(0 14px 14px #0c2a1c59)}
+.colgante{position:absolute;top:0;z-index:2;right:clamp(1.25rem,3vw,7rem);width:14.5rem;transform-origin:50% 0;filter:drop-shadow(0 14px 14px #0c2a1c59)}
 .colgante svg{width:100%;height:4.75rem}.colgante svg *{stroke:var(--sol);stroke-width:3px}
 .colgante p{background:var(--sol);color:var(--hoja);border-radius:var(--petalo-s);padding:1.1rem 1.25rem 1.2rem;text-align:center;font:700 1.55rem/1.08 var(--tit);letter-spacing:-.02em}
 .colgante span+span{display:block;font:400 1rem/1.35 Outfit,sans-serif;letter-spacing:0;margin-top:.45rem}
@@ -166,7 +166,7 @@ h1{font-size:clamp(3.1rem,6.7vw,7.25rem);line-height:.9;letter-spacing:-.045em}
 .hours{display:grid;grid-template-columns:auto auto;gap:.25rem 1.5rem;font-size:1.125rem}.hours dd{font-weight:700;font-variant-numeric:tabular-nums}
 .visita__fotos{position:relative;padding:0 0 5rem 3rem}
 .visita__fotos img:first-child{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--petalo)}
-.visita__fotos img:nth-child(2){position:absolute;left:-1.5rem;bottom:0;width:52%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--petalo-s);border:.6rem solid var(--sol)}
+.visita__fotos img:nth-child(2){position:absolute;left:-1.5rem;bottom:0;width:82%;aspect-ratio:2000/871;object-fit:cover;border-radius:var(--petalo-s);border:.6rem solid var(--sol)}
 .visita .pista{margin-top:1.5rem;max-width:32em}
 
 /* panel: dos celulares */
@@ -216,10 +216,9 @@ h1{font-size:clamp(3.1rem,6.7vw,7.25rem);line-height:.9;letter-spacing:-.045em}
 
 /* ventanas */
 [popover]:not(:popover-open){display:none!important}
-#wa,#cred{border:0;width:min(30rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;margin:auto;padding:1.75rem;border-radius:var(--petalo-s);background:#fff;color:var(--tinta);gap:1.1rem}
-#wa:popover-open,#cred:popover-open{display:grid}
-#wa h2,#cred h2,.hoja h2{font-size:2rem}
-#cred{font-size:.9375rem}#cred li{padding-block:.4rem;overflow-wrap:anywhere}
+#wa{border:0;width:min(30rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;margin:auto;padding:1.75rem;border-radius:var(--petalo-s);background:#fff;color:var(--tinta);gap:1.1rem}
+#wa:popover-open{display:grid}
+#wa h2,.hoja h2{font-size:2rem}
 ::backdrop{background:#0b2418b3}
 .wa__msg{background:#e2f5cf;border-radius:.3rem 1.4rem 1.4rem;padding:1rem 1.15rem;display:grid;gap:.35rem;overflow-wrap:anywhere;white-space:normal}
 .hoja__msg{white-space:pre-line}
@@ -250,6 +249,7 @@ h1{font-size:clamp(3.1rem,6.7vw,7.25rem);line-height:.9;letter-spacing:-.045em}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important}}
 
 @media (max-width:1399px){
+  .colgante{top:auto;bottom:1.25rem;right:var(--m)}.colgante svg{display:none} /* abajo, para no tapar la orquídea */
   .wa-largo{display:none}
   .fichas{grid-template-columns:repeat(3,minmax(0,1fr))}
   .filtros{grid-template-columns:1fr 1fr}.chips{grid-column:1/-1}
@@ -265,7 +265,7 @@ h1{font-size:clamp(3.1rem,6.7vw,7.25rem);line-height:.9;letter-spacing:-.045em}
   .portada__in,.pie__in{grid-template-columns:minmax(0,1fr);padding-inline:0;min-height:0}
   .portada__txt{padding:2.25rem var(--m) 2.5rem}.portada .lead{margin-block:1.1rem 1.4rem}
   .portada__foto{min-height:27rem}.portada__foto>img{border-radius:6rem 0 0 0}
-  .brote--portada{left:-3.5rem;width:15rem}.colgante{right:var(--m)}
+  .brote--portada{left:-4.5rem;width:min(15rem,56vw)}
   .cats__cab,.ayuda__in,.visita__in{grid-template-columns:minmax(0,1fr)}
   .cats{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:62vw;gap:.75rem}
   .cat:nth-child(n){grid-row:auto}.cat{border-radius:2.5rem .4rem}
